@@ -1,12 +1,9 @@
-import AuthenticatedSessionController from '@/actions/App/Http/Controllers/Auth/AuthenticatedSessionController';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { register } from '@/routes';
-import { request } from '@/routes/password';
 import { Form, Head } from '@inertiajs/react';
 import { LoaderCircle, LockKeyhole, Mail, GraduationCap, ArrowRight } from 'lucide-react';
 
@@ -146,7 +143,8 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         </div>
 
                         <Form
-                            {...AuthenticatedSessionController.store.form()}
+                            action="/login"
+                            method="post"
                             resetOnSuccess={['password']}
                             className="flex flex-col gap-6"
                         >
@@ -190,7 +188,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
                                             {canResetPassword && (
                                                 <TextLink
-                                                    href={request()}
+                                                    href="/forgot-password"
                                                     tabIndex={5}
                                                     className="text-xs font-medium text-blue-400 transition hover:text-blue-300"
                                                 >
@@ -252,7 +250,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     <div className="pt-2 text-center text-sm text-slate-500">
                                         Don't have an account?{' '}
                                         <TextLink
-                                            href={register()}
+                                            href="/register"
                                             tabIndex={5}
                                             className="font-semibold text-blue-400 transition hover:text-blue-300"
                                         >

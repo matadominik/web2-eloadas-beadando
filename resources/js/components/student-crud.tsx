@@ -53,8 +53,9 @@ export default function StudentCrud() {
     }, [students, search, classFilter, genderFilter, sortKey, sortDirection]);
 
     function toggleSort(key: 'id' | 'nev' | 'osztaly') {
-        if (sortKey === key) setSortDirection((direction) => direction === 'asc' ? 'desc' : 'asc');
-        else {
+        if (sortKey === key) {
+            setSortDirection((direction) => direction === 'asc' ? 'desc' : 'asc');
+        } else {
             setSortKey(key);
             setSortDirection('asc');
         }
@@ -70,7 +71,7 @@ export default function StudentCrud() {
 
     function exportCsv() {
         const rows = [['ID', 'Student name', 'Class', 'Gender'], ...filteredStudents.map((student) => [student.id, student.nev, student.osztaly, student.fiu ? 'Boy' : 'Girl'])];
-        const csv = rows.map((row) => row.map((value) => `\"${String(value).replace(/\"/g, '\"\"')}\"`).join(',')).join('\r\n');
+        const csv = rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
         const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -161,13 +162,22 @@ export default function StudentCrud() {
         setSaving(true);
         setFieldErrors({});
         setError('');
+
         try {
             const payload = { ...form, fiu: form.fiu ? 1 : 0 };
+
             if (editing) {
-                await axios.put(`/students/${editing.id}`, payload);
+                const data = new URLSearchParams();
+                data.append('nev', payload.nev);
+                data.append('osztaly', payload.osztaly);
+                data.append('fiu', String(payload.fiu));
+                data.append('_method', 'PUT');
+
+                await axios.post(`/students/${editing.id}`, data);
             } else {
                 await axios.post('/students', payload);
             }
+
             setModalOpen(false);
             setEditing(null);
             setForm(emptyForm);
@@ -190,8 +200,12 @@ export default function StudentCrud() {
     async function deleteStudent(student: Student) {
         if (!window.confirm(`Delete ${student.nev} from the student list?`)) return;
         setError('');
+
         try {
-            await axios.delete(`/students/${student.id}`);
+            const data = new URLSearchParams();
+            data.append('_method', 'DELETE');
+
+            await axios.post(`/students/${student.id}`, data);
             await loadStudents();
         } catch {
             setError('The student could not be deleted. Please try again.');
@@ -279,7 +293,6 @@ export default function StudentCrud() {
                                         <td><span className="ec-student-id">{student.id}</span></td>
                                         <td>
                                             <div className="ec-student-name-cell">
-                                                
                                                 <span>{student.nev.trim().replace(/^[A-Z]\s+/, '')}</span>
                                             </div>
                                         </td>
